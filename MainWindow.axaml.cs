@@ -1,6 +1,10 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using DynamicData;
 using ReactiveUI;
 
 namespace AvaloniaThreadedTreeDataGrid {
@@ -15,17 +19,34 @@ namespace AvaloniaThreadedTreeDataGrid {
 
   public class MainWindowModel : BViewModel {
     public MainWindowModel() {
-      // A: This works
-      this.Source = CreateFakeData();
+      // Create the source with empty data.
+      this.Source = new HierarchicalTreeDataGridSource<TreeNode>([])
+        .WithHierarchicalExpanderColumn(
+          "Name",
+          new TreeDataGridTemplateColumn
+          {
+            Width = GridLength.Star,
+            CellTemplate = new FuncDataTemplate<TreeNode>((x, _) => {
+              // (my case is more complicated obviously)
+              return new TextBlock { Text = x?.Name };
+            })
+          },
+          x => x.Children,
+          options: o => { o.Width = GridLength.Star; }); ;
 
-      // B: This doesn't work
-      //Task.Run(() => this.Source = CreateFakeData());
+      // Create the data asynchronously.
+      _ = PopulateSourceAsync();
+    }
+
+    private async Task PopulateSourceAsync()
+    {
+      Source.Items = await Task.Run(() => CreateFakeData());
     }
 
     public HierarchicalTreeDataGridSource<TreeNode> Source { get; private set; }
 
-    private static HierarchicalTreeDataGridSource<TreeNode> CreateFakeData() {
-      var nodes = new TreeNode[] {
+    private static TreeNode[] CreateFakeData() {
+      return new TreeNode[] {
         new TreeNode("Fruits",
         [
           new TreeNode("apples", []),
@@ -37,19 +58,6 @@ namespace AvaloniaThreadedTreeDataGrid {
           new TreeNode("dogs", []),
         ]),
       };
-
-      return new HierarchicalTreeDataGridSource<TreeNode>(nodes)
-        .WithHierarchicalExpanderColumn(
-          "Name",
-          new TreeDataGridTemplateColumn {
-            Width = GridLength.Star,
-            CellTemplate = new FuncDataTemplate<TreeNode>((x, _) => {
-              // (my case is more complicated obviously)
-              return new TextBlock { Text = x.Name };
-            })
-          },
-          x => x.Children,
-          options: o => { o.Width = GridLength.Star; });
     }
   }
 
