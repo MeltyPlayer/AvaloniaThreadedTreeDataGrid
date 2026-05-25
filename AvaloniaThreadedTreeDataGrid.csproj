@@ -21,4 +21,12 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+
+  <ItemGroup>
+    <EditorConfigFiles Remove="D:\projects\MeltyPlayer\AvaloniaThreadedTreeDataGrid\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="D:\projects\MeltyPlayer\AvaloniaThreadedTreeDataGrid\.editorconfig" />
+  </ItemGroup>
 </Project>
